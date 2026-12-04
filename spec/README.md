@@ -21,7 +21,7 @@ A successful run ends with `Model checking completed. No error has been found.` 
 
 | Property | Operational meaning |
 | --- | --- |
-| `VerifiedObservation` | A read or idempotent deletion records fields or absence only from the expected scope, including a scoped DELETE returning 404 after a competing deletion. |
+| `VerifiedObservation` | A read or idempotent deletion records fields or absence only from the expected scope, including verification with a fresh list after DELETE returns HTTP 404. |
 | `PreserveOnError` | A rejected operation or a lost write acknowledgment leaves the prior local value intact. The remote value can already have changed. |
 | `SafeWrites` | Both resources require a snapshot of the intended identity with the originally tracked fields. For a skill, the server must also see that same revision and value when it commits. |
 | `TypeOK` | Each reachable state has a valid resource kind, operation, observation and revision. |

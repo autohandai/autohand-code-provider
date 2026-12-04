@@ -17,7 +17,7 @@ For a settings profile, validate the caller's identity and compare the target fi
 
 ## Recovery
 
-A successful scoped read that omits the tracked ID establishes absence. A scoped DELETE can also return HTTP 404 if another caller deleted the same ID after preflight. Treat that response as a successful deletion. A failed read leaves existence unknown. Keep the resource in state on an authentication, transport, or decoding error. Otherwise the next apply could try to recreate an existing remote object.
+A successful scoped read that omits the tracked ID establishes absence. If DELETE returns HTTP 404, take another scoped snapshot. A competing deletion can explain the response. If the ID still exists or the new read fails, report an error and keep the identity in state. A failed read leaves existence unknown. Keep the resource in state on an authentication, transport, or decoding error. Otherwise the next apply could try to recreate an existing remote object.
 
 The server selects the ID on create. If a connection fails after the server commits but before the provider receives a usable response, verify the resource on the service. Import the existing identity before applying again. Both APIs reject duplicate names in their ownership scope. A name conflict by itself does not establish who created the object or which ID to record. After an uncertain update or delete, refresh and review the resulting plan.
 

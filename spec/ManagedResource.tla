@@ -43,7 +43,7 @@ Snapshot ==
     /\ UNCHANGED <<kind, op, scope, revision, recordValue, local>>
 
 Fail ==
-    /\ phase \in {"start", "snapshot", "ready"}
+    /\ phase \in {"start", "snapshot", "ready", "confirm404"}
     /\ phase' = "rejected"
     /\ UNCHANGED <<kind, op, scope, recordValue, revision, observed, expected, local>>
 
@@ -70,21 +70,26 @@ Commit ==
     /\ local' = IF phase' = "applied" THEN recordValue' ELSE local
     /\ UNCHANGED <<kind, op, scope, observed, expected>>
 
-\* A scoped DELETE can return 404 after another actor deleted the record
-\* following preflight. This is an affirmative absence response.
-DeleteMissing ==
-    /\ phase = "ready" /\ op = "delete" /\ recordValue = "absent"
+\* A front end can return 404 even when the resource still exists.
+\* Only a fresh scoped list can resolve this ambiguous delete.
+Delete404 ==
+    /\ phase = "ready" /\ op = "delete"
+    /\ phase' = "confirm404"
+    /\ UNCHANGED <<kind, op, scope, recordValue, revision, observed, expected, local>>
+
+ConfirmGone ==
+    /\ phase = "confirm404" /\ scope = "tracked" /\ recordValue = "absent"
     /\ phase' = "alreadyDeleted" /\ local' = "absent"
     /\ UNCHANGED <<kind, op, scope, recordValue, revision, observed, expected>>
 
 Done == /\ phase \in Terminal /\ UNCHANGED vars
-Next == Snapshot \/ ExternalEdit \/ Inspect \/ Commit \/ DeleteMissing \/ Fail \/ Done
+Next == Snapshot \/ ExternalEdit \/ Inspect \/ Commit \/ Delete404 \/ ConfirmGone \/ Fail \/ Done
 Spec == Init /\ [][Next]_vars
 
 TypeOK ==
     /\ kind \in Kinds
     /\ op \in Operations /\ scope \in {"tracked", "foreign"}
-    /\ phase \in Terminal \cup {"start", "snapshot", "ready"}
+    /\ phase \in Terminal \cup {"start", "snapshot", "ready", "confirm404"}
     /\ recordValue \in Values /\ local \in Values
     /\ observed \in Values \cup {"unread"}
     /\ revision \in 0..(MaxRevision + 1) /\ expected \in 0..MaxRevision
