@@ -30,12 +30,13 @@ type settingsProfileResource struct {
 }
 
 type settingsProfileState struct {
-	ID        types.String         `tfsdk:"id"`
-	AccountID types.String         `tfsdk:"account_id"`
-	UserID    types.String         `tfsdk:"user_id"`
-	Name      types.String         `tfsdk:"name"`
-	Settings  jsontypes.Normalized `tfsdk:"settings_json"`
-	IsDefault types.Bool           `tfsdk:"is_default"`
+	ID            types.String         `tfsdk:"id"`
+	AccountID     types.String         `tfsdk:"account_id"`
+	UserID        types.String         `tfsdk:"user_id"`
+	Name          types.String         `tfsdk:"name"`
+	TypedSettings types.Object         `tfsdk:"settings"`
+	Settings      jsontypes.Normalized `tfsdk:"settings_json"`
+	IsDefault     types.Bool           `tfsdk:"is_default"`
 }
 
 func newSettingsProfileResource() resource.Resource { return &settingsProfileResource{} }
@@ -53,7 +54,8 @@ func (*settingsProfileResource) Schema(_ context.Context, _ resource.SchemaReque
 			"account_id": schema.StringAttribute{Computed: true, PlanModifiers: stable, Description: "Account that owns the profile."},
 			"user_id":    schema.StringAttribute{Computed: true, PlanModifiers: stable, Description: "Authenticated user who owns the profile."},
 			"name":       schema.StringAttribute{Required: true, Validators: []validator.String{stringvalidator.LengthBetween(1, 80)}, Description: "Profile name, unique for this user and account."},
-			"settings_json": schema.StringAttribute{Required: true, CustomType: jsontypes.NormalizedType{},
+			"settings":   typedProfileSchema(),
+			"settings_json": schema.StringAttribute{Optional: true, Computed: true, CustomType: jsontypes.NormalizedType{},
 				Description: "A JSON object of supported, non-secret CLI settings. Use jsonencode to preserve boolean, number, and string values."},
 			"is_default": schema.BoolAttribute{Optional: true, Computed: true, Default: booldefault.StaticBool(false),
 				Description: "Set this profile as the user's default. Selecting a default clears the previous default in the same account."},
@@ -74,11 +76,80 @@ func (*settingsProfileResource) ValidateConfig(ctx context.Context, req resource
 	if !cfg.Name.IsNull() && !cfg.Name.IsUnknown() && cfg.Name.ValueString() != strings.TrimSpace(cfg.Name.ValueString()) {
 		resp.Diagnostics.AddAttributeError(path.Root("name"), "Invalid profile name", "Remove leading or trailing whitespace from the profile name.")
 	}
+	if cfg.Settings.IsNull() == cfg.TypedSettings.IsNull() {
+		resp.Diagnostics.AddError("Select one settings format", "Configure exactly one of settings or settings_json.")
+		return
+	}
+	if !cfg.TypedSettings.IsNull() {
+		values, known, err := typedProfileValues(cfg.TypedSettings)
+		if err == nil && known {
+			_, err = encodeProfileValues(values)
+		}
+		if err != nil {
+			resp.Diagnostics.AddAttributeError(path.Root("settings"), "Invalid CLI settings", err.Error())
+		}
+	}
 	if !cfg.Settings.IsNull() && !cfg.Settings.IsUnknown() {
 		if _, err := parseProfileSettings(cfg.Settings.ValueString()); err != nil {
 			resp.Diagnostics.AddAttributeError(path.Root("settings_json"), "Invalid CLI settings", err.Error())
 		}
 	}
+}
+
+// Publish the alternate representation in the plan. Leaving it unknown on every
+// refresh creates perpetual updates even when the underlying preferences match.
+func (*settingsProfileResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	if req.Plan.Raw.IsNull() {
+		return
+	}
+	var cfg, plan settingsProfileState
+	resp.Diagnostics.Append(req.Config.Get(ctx, &cfg)...)
+	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	if !cfg.Settings.IsNull() {
+		if plan.Settings.IsUnknown() {
+			return
+		}
+		values, err := parseProfileSettings(plan.Settings.ValueString())
+		if err != nil {
+			resp.Diagnostics.AddError("Invalid settings JSON", err.Error())
+			return
+		}
+		typed, err := typedProfileFromWire(values)
+		if err != nil {
+			resp.Diagnostics.AddError("Cannot project settings JSON", err.Error())
+			return
+		}
+		resp.Diagnostics.Append(resp.Plan.SetAttribute(ctx, path.Root("settings"), typed)...)
+		return
+	}
+	values, known, err := typedProfileValues(plan.TypedSettings)
+	if err != nil {
+		resp.Diagnostics.AddError("Invalid CLI settings", err.Error())
+		return
+	}
+	if !known {
+		return
+	}
+	raw, err := encodeProfileValues(values)
+	if err != nil {
+		resp.Diagnostics.AddError("Invalid CLI settings", err.Error())
+		return
+	}
+	// Keep the existing JSON spelling when it represents the new typed value.
+	// This also makes switching from settings_json to settings a state-only edit.
+	if !req.State.Raw.IsNull() {
+		var previous jsontypes.Normalized
+		resp.Diagnostics.Append(req.State.GetAttribute(ctx, path.Root("settings_json"), &previous)...)
+		before, err := parseProfileSettings(previous.ValueString())
+		after, _ := parseProfileSettings(raw)
+		if err == nil && reflect.DeepEqual(before, after) {
+			raw = previous.ValueString()
+		}
+	}
+	resp.Diagnostics.Append(resp.Plan.SetAttribute(ctx, path.Root("settings_json"), jsontypes.NewNormalizedValue(raw))...)
 }
 
 // A successful, empty profile list describes only the credential owner's profiles.
@@ -87,21 +158,14 @@ func (r *settingsProfileResource) owner(ctx context.Context, state settingsProfi
 	if !state.AccountID.IsNull() && !state.AccountID.IsUnknown() && state.AccountID.ValueString() != r.client.AccountID {
 		return "", errors.New("the stored profile account differs from the provider account")
 	}
-	var identity struct {
-		Profile struct {
-			ID string `json:"id"`
-		} `json:"profile"`
-	}
-	if err := r.client.Do(ctx, http.MethodGet, "/v1/profile", nil, &identity); err != nil {
+	user, err := codingUserID(ctx, r.client)
+	if err != nil {
 		return "", err
 	}
-	if !profileIDPart.MatchString(identity.Profile.ID) {
-		return "", errors.New("Autohand returned an invalid user ID")
-	}
-	if !state.UserID.IsNull() && !state.UserID.IsUnknown() && state.UserID.ValueString() != identity.Profile.ID {
+	if !state.UserID.IsNull() && !state.UserID.IsUnknown() && state.UserID.ValueString() != user {
 		return "", errors.New("the authenticated user differs from the profile owner; use the original user's API key")
 	}
-	return identity.Profile.ID, nil
+	return user, nil
 }
 
 func (r *settingsProfileResource) lookup(ctx context.Context, id string) (*settingsProfile, error) {
@@ -130,7 +194,7 @@ func (r *settingsProfileResource) lookup(ctx context.Context, id string) (*setti
 	return found, nil
 }
 
-func (s *settingsProfileState) setProfile(p settingsProfile, accountID, userID string) {
+func (s *settingsProfileState) setProfile(p settingsProfile, accountID, userID string) error {
 	s.ID = types.StringValue(p.ID)
 	s.AccountID = types.StringValue(accountID)
 	s.UserID = types.StringValue(userID)
@@ -140,11 +204,40 @@ func (s *settingsProfileState) setProfile(p settingsProfile, accountID, userID s
 	if priorErr != nil || !reflect.DeepEqual(prior, current) {
 		s.Settings = jsontypes.NewNormalizedValue(string(p.Settings))
 	}
+	typed, err := typedProfileFromWire(current)
+	if err != nil {
+		return err
+	}
+	s.TypedSettings = typed
 	s.IsDefault = types.BoolValue(*p.IsDefault)
+	return nil
 }
 
-func (r *settingsProfileResource) save(ctx context.Context, method, id string, state *settingsProfileState, user string) error {
-	input := settingsProfile{Name: state.Name.ValueString(), Settings: json.RawMessage(state.Settings.ValueString()), IsDefault: state.IsDefault.ValueBoolPointer()}
+func encodeProfileValues(values map[string]any) (string, error) {
+	data, err := json.Marshal(values)
+	if err != nil {
+		return "", err
+	}
+	_, err = parseProfileSettings(string(data))
+	return string(data), err
+}
+
+func (r *settingsProfileResource) save(ctx context.Context, method, id string, state *settingsProfileState, user string, cfg settingsProfileState) error {
+	raw := state.Settings.ValueString()
+	if !cfg.TypedSettings.IsNull() {
+		vals, known, err := typedProfileValues(state.TypedSettings)
+		if err != nil {
+			return err
+		}
+		if !known {
+			return errors.New("profile settings are unknown at apply time")
+		}
+		raw, err = encodeProfileValues(vals)
+		if err != nil {
+			return err
+		}
+	}
+	input := settingsProfile{Name: state.Name.ValueString(), Settings: json.RawMessage(raw), IsDefault: state.IsDefault.ValueBoolPointer()}
 	endpoint := settingsProfilesPath
 	if id != "" {
 		endpoint += "/" + id
@@ -161,19 +254,19 @@ func (r *settingsProfileResource) save(ctx context.Context, method, id string, s
 	if id != "" && result.Profile.ID != id {
 		return errors.New("Autohand returned a different profile ID")
 	}
-	state.setProfile(result.Profile, r.client.AccountID, user)
-	return nil
+	return state.setProfile(result.Profile, r.client.AccountID, user)
 }
 
 func (r *settingsProfileResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
-	var plan settingsProfileState
+	var plan, cfg settingsProfileState
+	resp.Diagnostics.Append(req.Config.Get(ctx, &cfg)...)
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
 	user, err := r.owner(ctx, plan)
 	if err == nil {
-		err = r.save(ctx, http.MethodPost, "", &plan, user)
+		err = r.save(ctx, http.MethodPost, "", &plan, user, cfg)
 	}
 	if err != nil {
 		resp.Diagnostics.AddError("Cannot create settings profile", err.Error())
@@ -202,7 +295,10 @@ func (r *settingsProfileResource) Read(ctx context.Context, req resource.ReadReq
 		resp.State.RemoveResource(ctx)
 		return
 	}
-	state.setProfile(*remote, r.client.AccountID, user)
+	if err := state.setProfile(*remote, r.client.AccountID, user); err != nil {
+		resp.Diagnostics.AddError("Invalid settings profile", err.Error())
+		return
+	}
 	resp.Diagnostics.Append(resp.State.Set(ctx, state)...)
 }
 
@@ -239,7 +335,8 @@ func (r *settingsProfileResource) current(ctx context.Context, state settingsPro
 }
 
 func (r *settingsProfileResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
-	var plan, state settingsProfileState
+	var plan, state, cfg settingsProfileState
+	resp.Diagnostics.Append(req.Config.Get(ctx, &cfg)...)
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
 	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
 	if resp.Diagnostics.HasError() {
@@ -253,7 +350,7 @@ func (r *settingsProfileResource) Update(ctx context.Context, req resource.Updat
 		resp.Diagnostics.AddError("Settings profile disappeared", "Run a new plan to review recreation.")
 		return
 	}
-	if err := r.save(ctx, http.MethodPatch, remote.ID, &plan, state.UserID.ValueString()); err != nil {
+	if err := r.save(ctx, http.MethodPatch, remote.ID, &plan, state.UserID.ValueString(), cfg); err != nil {
 		resp.Diagnostics.AddError("Cannot update settings profile", err.Error())
 		return
 	}

@@ -84,7 +84,7 @@ func validateSkillText(value types.String, field string, limit int, diagnostics 
 	}
 	text := value.ValueString()
 	// ECMA-262 trim removes U+FEFF and excludes U+0085, which differs from strings.TrimSpace.
-	trimmed := strings.TrimFunc(text, func(r rune) bool { return r == '\uFEFF' || r != '\u0085' && unicode.IsSpace(r) })
+	trimmed := trimECMASpace(text)
 	size := 0
 	for _, r := range text {
 		size += utf16.RuneLen(r)
@@ -92,6 +92,10 @@ func validateSkillText(value types.String, field string, limit int, diagnostics 
 	if trimmed != text || size == 0 || size > limit {
 		diagnostics.AddAttributeError(path.Root(field), "Invalid skill text", "Supply non-empty text within the attribute's size limit. Use trimspace(...) to remove surrounding whitespace before applying.")
 	}
+}
+
+func trimECMASpace(text string) string {
+	return strings.TrimFunc(text, func(r rune) bool { return r == '\uFEFF' || r != '\u0085' && unicode.IsSpace(r) })
 }
 
 func (m skillModel) skill() autohand.Skill {

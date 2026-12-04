@@ -1,0 +1,395 @@
+[
+  {
+    "key": "ui.theme",
+    "label": "Theme",
+    "description": "Choose a built-in or curated Ghostty theme. Device themes can also be named explicitly.",
+    "category": "Interface",
+    "type": "enum",
+    "options": [
+      "dark",
+      "light",
+      "dracula",
+      "sandy",
+      "tui",
+      "github-dark",
+      "cappadocia",
+      "rio",
+      "australia",
+      "Atom One Dark",
+      "Ayu Mirage",
+      "Catppuccin Frappe",
+      "Catppuccin Latte",
+      "Catppuccin Macchiato",
+      "Catppuccin Mocha",
+      "Everforest Dark Hard",
+      "Gruvbox Dark",
+      "Gruvbox Light",
+      "Kanagawa Wave",
+      "Monokai Pro",
+      "Nord",
+      "One Half Dark",
+      "Rose Pine",
+      "Rose Pine Dawn",
+      "Rose Pine Moon",
+      "Solarized Osaka Night",
+      "TokyoNight",
+      "TokyoNight Storm"
+    ],
+    "allowCustomValue": true,
+    "defaultValue": "dark"
+  },
+  {
+    "key": "ui.locale",
+    "label": "Language",
+    "description": "Display language used by the CLI.",
+    "category": "Interface",
+    "type": "enum",
+    "options": [
+      "en",
+      "zh-cn",
+      "zh-tw",
+      "fr",
+      "de",
+      "it",
+      "es",
+      "ja",
+      "ko",
+      "ru",
+      "pt-br",
+      "tr",
+      "pl",
+      "cs",
+      "hu",
+      "hi",
+      "id"
+    ],
+    "optionLabels": {
+      "en": "English",
+      "zh-cn": "简体中文 (Simplified Chinese)",
+      "zh-tw": "繁體中文 (Traditional Chinese)",
+      "fr": "Français (French)",
+      "de": "Deutsch (German)",
+      "it": "Italiano (Italian)",
+      "es": "Español (Spanish)",
+      "ja": "日本語 (Japanese)",
+      "ko": "한국어 (Korean)",
+      "ru": "Русский (Russian)",
+      "pt-br": "Português (Brazilian Portuguese)",
+      "tr": "Türkçe (Turkish)",
+      "pl": "Polski (Polish)",
+      "cs": "Čeština (Czech)",
+      "hu": "Magyar (Hungarian)",
+      "hi": "हिन्दी (Hindi)",
+      "id": "Bahasa Indonesia (Indonesian)"
+    },
+    "defaultValue": "en"
+  },
+  {
+    "key": "ui.autoConfirm",
+    "label": "Auto-confirm actions",
+    "description": "Accept confirmation prompts automatically.",
+    "category": "Interface",
+    "type": "boolean",
+    "defaultValue": false
+  },
+  {
+    "key": "ui.silentToolOutput",
+    "label": "Silent tool output",
+    "description": "Hide streamed tool output until it completes.",
+    "category": "Interface",
+    "type": "boolean",
+    "defaultValue": false
+  },
+  {
+    "key": "ui.showThinking",
+    "label": "Show thinking",
+    "description": "Show reasoning activity in the terminal.",
+    "category": "Interface",
+    "type": "boolean",
+    "defaultValue": true
+  },
+  {
+    "key": "ui.terminalBell",
+    "label": "Terminal bell",
+    "description": "Use the terminal bell for attention events.",
+    "category": "Interface",
+    "type": "boolean",
+    "defaultValue": true
+  },
+  {
+    "key": "ui.checkForUpdates",
+    "label": "Check for updates",
+    "description": "Check for CLI updates at startup.",
+    "category": "Interface",
+    "type": "boolean",
+    "defaultValue": true
+  },
+  {
+    "key": "ui.showCompletionNotification",
+    "label": "Completion notifications",
+    "description": "Show a notification when a task completes.",
+    "category": "Interface",
+    "type": "boolean",
+    "defaultValue": true
+  },
+  {
+    "key": "ui.completionReportEnabled",
+    "label": "Completion report",
+    "description": "Show the completion report after work finishes.",
+    "category": "Interface",
+    "type": "boolean",
+    "defaultValue": true
+  },
+  {
+    "key": "ui.promptSuggestions",
+    "label": "Prompt suggestions",
+    "description": "Offer starter prompts in the composer.",
+    "category": "Interface",
+    "type": "boolean",
+    "defaultValue": true
+  },
+  {
+    "key": "ui.mouseComposerCursor",
+    "label": "Mouse composer cursor",
+    "description": "Enable mouse cursor placement in the composer.",
+    "category": "Interface",
+    "type": "boolean",
+    "defaultValue": true
+  },
+  {
+    "key": "ui.activityVerbsEnabled",
+    "label": "Activity verbs",
+    "description": "Show descriptive activity labels while Code works.",
+    "category": "Interface",
+    "type": "boolean",
+    "defaultValue": true
+  },
+  {
+    "key": "ui.activitySymbol",
+    "label": "Activity symbol",
+    "description": "Symbol used for terminal activity.",
+    "category": "Interface",
+    "type": "string",
+    "defaultValue": "✳"
+  },
+  {
+    "key": "ui.statusLine",
+    "label": "Status line",
+    "description": "Status line configuration value.",
+    "category": "Interface",
+    "type": "string"
+  },
+  {
+    "key": "ui.updateCheckInterval",
+    "label": "Update interval",
+    "description": "Hours between update checks.",
+    "category": "Interface",
+    "type": "number",
+    "defaultValue": 24
+  },
+  {
+    "key": "agent.maxIterations",
+    "label": "Maximum iterations",
+    "description": "Maximum agent loop iterations in a session.",
+    "category": "Agent",
+    "type": "number",
+    "defaultValue": 100
+  },
+  {
+    "key": "agent.enableRequestQueue",
+    "label": "Request queue",
+    "description": "Queue requests while an agent is busy.",
+    "category": "Agent",
+    "type": "boolean",
+    "defaultValue": true
+  },
+  {
+    "key": "agent.idleLogoutEnabled",
+    "label": "Idle logout",
+    "description": "Sign out after the configured idle period.",
+    "category": "Agent",
+    "type": "boolean",
+    "defaultValue": true
+  },
+  {
+    "key": "agent.sessionRetryLimit",
+    "label": "Session retry limit",
+    "description": "Attempts for a recoverable session request.",
+    "category": "Agent",
+    "type": "number",
+    "defaultValue": 3
+  },
+  {
+    "key": "agent.sessionRetryDelay",
+    "label": "Session retry delay",
+    "description": "Milliseconds between session retries.",
+    "category": "Agent",
+    "type": "number",
+    "defaultValue": 1000
+  },
+  {
+    "key": "agent.debug",
+    "label": "Debug logging",
+    "description": "Enable agent debugging output.",
+    "category": "Agent",
+    "type": "boolean",
+    "defaultValue": false
+  },
+  {
+    "key": "sessions.awareness",
+    "label": "Concurrent session awareness",
+    "description": "How Code responds to other active sessions.",
+    "category": "Sessions",
+    "type": "enum",
+    "options": [
+      "passive",
+      "warn",
+      "coordinate"
+    ],
+    "defaultValue": "warn"
+  },
+  {
+    "key": "permissions.mode",
+    "label": "Permission mode",
+    "description": "Default approval policy for agent actions.",
+    "category": "Permissions",
+    "type": "enum",
+    "options": [
+      "interactive",
+      "unrestricted",
+      "restricted"
+    ],
+    "defaultValue": "interactive"
+  },
+  {
+    "key": "permissions.rememberSession",
+    "label": "Remember session approvals",
+    "description": "Reuse approval decisions during a session.",
+    "category": "Permissions",
+    "type": "boolean",
+    "defaultValue": true
+  },
+  {
+    "key": "network.maxRetries",
+    "label": "Network retries",
+    "description": "Retries for failed network calls.",
+    "category": "Network",
+    "type": "number",
+    "defaultValue": 3
+  },
+  {
+    "key": "network.timeout",
+    "label": "Network timeout",
+    "description": "Network timeout in milliseconds.",
+    "category": "Network",
+    "type": "number",
+    "defaultValue": 30000
+  },
+  {
+    "key": "network.retryDelay",
+    "label": "Network retry delay",
+    "description": "Milliseconds between network retries.",
+    "category": "Network",
+    "type": "number",
+    "defaultValue": 1000
+  },
+  {
+    "key": "telemetry.enabled",
+    "label": "Telemetry",
+    "description": "Allow anonymous telemetry.",
+    "category": "Reporting",
+    "type": "boolean",
+    "defaultValue": false
+  },
+  {
+    "key": "autoReport.enabled",
+    "label": "Automatic reports",
+    "description": "Create automatic completion reports.",
+    "category": "Reporting",
+    "type": "boolean",
+    "defaultValue": true
+  },
+  {
+    "key": "automode.maxIterations",
+    "label": "Auto-mode iterations",
+    "description": "Maximum iterations for auto-mode.",
+    "category": "Auto-mode",
+    "type": "number",
+    "defaultValue": 50
+  },
+  {
+    "key": "automode.maxRuntime",
+    "label": "Auto-mode runtime",
+    "description": "Maximum auto-mode runtime in minutes.",
+    "category": "Auto-mode",
+    "type": "number",
+    "defaultValue": 120
+  },
+  {
+    "key": "automode.maxCost",
+    "label": "Auto-mode cost",
+    "description": "Maximum auto-mode cost in US dollars.",
+    "category": "Auto-mode",
+    "type": "number",
+    "defaultValue": 10
+  },
+  {
+    "key": "automode.checkpointInterval",
+    "label": "Checkpoint interval",
+    "description": "Iterations between auto-mode checkpoints.",
+    "category": "Auto-mode",
+    "type": "number",
+    "defaultValue": 5
+  },
+  {
+    "key": "automode.useWorktree",
+    "label": "Use worktrees",
+    "description": "Create an isolated worktree for auto-mode.",
+    "category": "Auto-mode",
+    "type": "boolean",
+    "defaultValue": true
+  },
+  {
+    "key": "teams.enabled",
+    "label": "Teams",
+    "description": "Enable teammate coordination.",
+    "category": "Teams",
+    "type": "boolean",
+    "defaultValue": true
+  },
+  {
+    "key": "teams.teammateMode",
+    "label": "Teammate mode",
+    "description": "Runtime used for teammate sessions.",
+    "category": "Teams",
+    "type": "enum",
+    "options": [
+      "auto",
+      "in-process",
+      "tmux"
+    ],
+    "defaultValue": "auto"
+  },
+  {
+    "key": "teams.maxTeammates",
+    "label": "Maximum teammates",
+    "description": "Maximum teammates in a coordinated run.",
+    "category": "Teams",
+    "type": "number",
+    "defaultValue": 5
+  },
+  {
+    "key": "search.provider",
+    "label": "Search provider",
+    "description": "Default web search provider.",
+    "category": "Search",
+    "type": "enum",
+    "options": [
+      "google",
+      "brave",
+      "duckduckgo",
+      "parallel"
+    ],
+    "defaultValue": "google"
+  }
+]

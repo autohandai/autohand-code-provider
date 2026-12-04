@@ -73,11 +73,18 @@ func (p *autohandProvider) Configure(ctx context.Context, req provider.Configure
 }
 
 func (p *autohandProvider) Resources(context.Context) []func() resource.Resource {
-	return []func() resource.Resource{newSkillResource, newSettingsProfileResource}
+	return []func() resource.Resource{
+		newSkillResource, newSettingsProfileResource, newConnectorResource,
+		newAccountDetailsResource, newTeamSettingsResource, newSandboxPolicyResource,
+		newSandboxMemberPolicyResource,
+	}
 }
 
 func (p *autohandProvider) DataSources(context.Context) []func() datasource.DataSource {
-	return []func() datasource.DataSource{newRegistrySkillDataSource}
+	return []func() datasource.DataSource{
+		newRegistrySkillDataSource, newSettingsCatalogDataSource, newSandboxPolicyDataSource,
+		newConnectorsDataSource, newSettingsSnapshotDataSource, newSettingsProfilesDataSource,
+	}
 }
 
 func configureClient(data any, dest **autohand.Client, diags *diag.Diagnostics) {

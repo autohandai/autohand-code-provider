@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"sync"
 	"testing"
@@ -13,6 +14,10 @@ import (
 func TestSettingsProfileTerraformLifecycle(t *testing.T) {
 	write, run := newTerraformCLI(t, map[string]string{"AUTOHAND_ACCOUNT_ID": "acct", "AUTOHAND_API_KEY": "fixture"})
 	const base = "/v1/coding-agent/settings-profiles"
+	catalog, err := os.ReadFile("settings_catalog.json")
+	if err != nil {
+		t.Fatal(err)
+	}
 	var lock sync.Mutex
 	user := "user1"
 	var remote map[string]any
@@ -32,6 +37,7 @@ func TestSettingsProfileTerraformLifecycle(t *testing.T) {
 		case "GET /v1/profile":
 			reply["profile"] = map[string]string{"id": user}
 		case "GET " + base:
+			reply["catalog"] = json.RawMessage(catalog)
 			if !malformed {
 				profiles := []map[string]any{}
 				if remote != nil {
@@ -92,6 +98,22 @@ resource "autohand_coding_agent_settings_profile" "review" {
 }
 `, api.URL, limit))
 	}
+	typedConfig := func(settings string) {
+		write("main.tf", fmt.Sprintf(`terraform {
+ required_providers {
+ autohand = { source = "autohandai/autohand" }
+ }
+ }
+ provider "autohand" { endpoint = %q }
+ data "autohand_coding_agent_settings_catalog" "current" {}
+ resource "autohand_coding_agent_settings_profile" "review" {
+ name = "Review"
+ settings = %s
+ is_default = true
+ }
+ output "catalog" {value = data.autohand_coding_agent_settings_catalog.current.entries}
+ `, api.URL, settings))
+	}
 	const address = "autohand_coding_agent_settings_profile.review"
 	config(10)
 	run(0, "init", "-no-color")
@@ -119,7 +141,30 @@ resource "autohand_coding_agent_settings_profile" "review" {
 	lock.Lock()
 	malformed = false
 	lock.Unlock()
-	config(30)
+	typedConfig(`{ui={theme="dark",show_thinking=true}, agent={max_iterations=10}}`)
+	// Changing HCL representation or importing the same remote profile needs no mutation.
+	run(0, "apply", "-no-color", "-auto-approve")
+	run(0, "state", "rm", address)
+	run(0, "import", "-no-color", address, "acct/user1/p")
+	run(0, "plan", "-no-color", "-detailed-exitcode")
+	var entries map[string]struct {
+		Type          string
+		TerraformPath string `json:"terraform_path"`
+		DefaultJSON   string `json:"default_json"`
+		Options       []string
+		OptionLabels  map[string]string `json:"option_labels"`
+	}
+	if err := json.Unmarshal([]byte(run(0, "output", "-json", "catalog")), &entries); err != nil {
+		t.Fatal(err)
+	}
+	if len(entries) != 38 || entries["agent.maxIterations"].TerraformPath != "settings.agent.max_iterations" || entries["ui.theme"].Type != "enum" || entries["ui.locale"].OptionLabels["es"] != "Español (Spanish)" || entries["ui.showThinking"].DefaultJSON != "true" {
+		t.Fatalf("catalog has %d entries, theme type %q, Spanish label %q, default %q", len(entries), entries["ui.theme"].Type, entries["ui.locale"].OptionLabels["es"], entries["ui.showThinking"].DefaultJSON)
+	}
+	typedConfig(`{ui={locale="invalid-language"}}`)
+	run(1, "validate", "-no-color")
+	typedConfig(`{}`)
+	run(1, "validate", "-no-color")
+	typedConfig(`{ui={theme="Konsole Midnight",show_thinking=false},agent={max_iterations=30},automode={max_cost=1.25}}`)
 	run(0, "plan", "-no-color", "-out=stale.plan")
 	lock.Lock()
 	remote["name"] = "New remote name"
@@ -134,6 +179,31 @@ resource "autohand_coding_agent_settings_profile" "review" {
 	lock.Unlock()
 	run(2, "plan", "-no-color", "-detailed-exitcode")
 	run(0, "apply", "-no-color", "-auto-approve")
+	// Execute the published full-profile example as HCL, then check the actual
+	// request against every dotted key in the API's catalog.
+	example, err := os.ReadFile("../../examples/profile-settings/profile.tf")
+	if err != nil {
+		t.Fatal(err)
+	}
+	write("main.tf", fmt.Sprintf(`terraform {
+ required_providers { autohand = { source = "autohandai/autohand" } }
+ }
+ provider "autohand" { endpoint = %q }
+ `, api.URL))
+	write("profile.tf", string(example))
+	run(0, "apply", "-no-color", "-auto-approve")
+	run(0, "plan", "-no-color", "-detailed-exitcode")
+	lock.Lock()
+	sent := remote["settings"].(map[string]any)
+	for key := range entries {
+		if _, ok := sent[key]; !ok {
+			t.Errorf("example omitted %s", key)
+		}
+	}
+	if len(sent) != len(entries) {
+		t.Errorf("wire contains %d settings, catalog has %d", len(sent), len(entries))
+	}
+	lock.Unlock()
 	lock.Lock()
 	deleteRefused = true
 	lock.Unlock()
@@ -146,7 +216,7 @@ resource "autohand_coding_agent_settings_profile" "review" {
 	run(0, "destroy", "-no-color", "-auto-approve")
 	lock.Lock()
 	defer lock.Unlock()
-	if remote != nil || writes != 4 {
+	if remote != nil || writes != 5 {
 		t.Errorf("unexpected lifecycle: remote=%v, writes=%d", remote, writes)
 	}
 }
