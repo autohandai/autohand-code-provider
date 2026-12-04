@@ -1,0 +1,23 @@
+name: Verify provider
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.4'
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: '1.5.7'
+          terraform_wrapper: false
+      - run: test -z "$(gofmt -l .)"
+      - run: terraform fmt -check -recursive examples
+      - run: go vet ./...
+      - run: go test -race -count=1 ./...
+      - run: sh scripts/test-install.sh

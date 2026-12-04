@@ -1,0 +1,10 @@
+/.terraform/
+/terraform-provider-autohand
+/terraform-provider-autohand_v*
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.auto.tfvars
+.env
+.DS_Store
