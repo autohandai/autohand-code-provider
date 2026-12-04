@@ -20,7 +20,10 @@ jobs:
           terraform_version: ${{ matrix.terraform }}
           terraform_wrapper: false
       - run: test -z "$(gofmt -l .)"
-      - run: terraform fmt -check -recursive examples
+      # Provider-defined function syntax was introduced in Terraform 1.8.
+      - name: Check formatting for all examples
+        if: matrix.terraform == '1.17.3'
+        run: terraform fmt -check -recursive examples
       - run: go vet ./...
       - run: go test -race -count=1 ./...
       - run: sh scripts/test-install.sh
