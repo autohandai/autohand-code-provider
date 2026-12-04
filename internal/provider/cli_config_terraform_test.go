@@ -2,6 +2,7 @@ package provider
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"strings"
 	"testing"
@@ -23,6 +24,22 @@ output "late" {
   value = provider::autohand::cli_config({ api = { accountId = terraform_data.id.id } })
 }
 `)
+	var info struct {
+		Version string `json:"terraform_version"`
+	}
+	if err := json.Unmarshal([]byte(run(0, "version", "-json")), &info); err != nil {
+		t.Fatal(err)
+	}
+	var major, minor int
+	if _, err := fmt.Sscanf(info.Version, "%d.%d", &major, &minor); err != nil {
+		t.Fatal(err)
+	}
+	if major == 1 && minor < 8 {
+		if out := run(1, "init", "-no-color"); !strings.Contains(out, "Unsupported Terraform Core version") {
+			t.Fatalf("expected the example to explain its Terraform version requirement: %s", out)
+		}
+		return
+	}
 	run(0, "init", "-no-color")
 	run(0, "plan", "-out=saved.tfplan", "-no-color")
 	run(0, "apply", "-no-color", "saved.tfplan")
