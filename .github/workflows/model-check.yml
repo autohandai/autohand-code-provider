@@ -33,3 +33,5 @@ jobs:
         run: |
           java -Xmx256m -XX:+UseParallelGC -cp "$RUNNER_TEMP/tla2tools.jar" tlc2.TLC \
             -workers 1 -metadir "$RUNNER_TEMP/states" -config ManagedResource.cfg ManagedResource
+          java -Xmx256m -XX:+UseParallelGC -cp "$RUNNER_TEMP/tla2tools.jar" tlc2.TLC \
+            -workers 1 -metadir "$RUNNER_TEMP/extra-states" -config ConnectorRetarget.cfg ConnectorRetarget

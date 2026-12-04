@@ -6,6 +6,9 @@ permissions:
   contents: read
 jobs:
   test:
+    strategy:
+      matrix:
+        terraform: ["1.5.7", "1.17.3"]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -14,7 +17,7 @@ jobs:
           go-version: '1.27.4'
       - uses: hashicorp/setup-terraform@v3
         with:
-          terraform_version: '1.5.7'
+          terraform_version: ${{ matrix.terraform }}
           terraform_wrapper: false
       - run: test -z "$(gofmt -l .)"
       - run: terraform fmt -check -recursive examples
