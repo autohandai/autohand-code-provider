@@ -38,12 +38,24 @@ On Windows, download the ZIP and SHA256SUMS from the same release. Compare the Z
 
 ## Apply a first skill
 
-Use an Autohand account API key whose owner can read the account and manage its skills. Supply the key through your shell's secret store or CI secret injection as `AUTOHAND_API_KEY`. Set `AUTOHAND_ACCOUNT_ID` to the concrete ID for the intended personal or team account. To find accessible IDs, query the account endpoint.
+1. Sign in to Autohand Console and use the account switcher at the top right to select the personal or team account you want Terraform to manage. Open **Configure → API Keys**. [Open API Keys in Autohand Console](https://console.autohand.ai/api-keys)
+2. Choose **Create API Key**, give it a name such as `terraform-dev`, then choose **Create Key**. Select **Copy key** before closing the dialog. The full value is shown once. Your account role needs `account:read` to plan and `resources:operate` to manage skills. [Console walkthrough with screenshots](https://docs.autohand.ai/console/api-keys)
+3. Store the copied value as the secret `AUTOHAND_API_KEY` in your CI environment or secret manager. For a local run, paste it at this hidden prompt in Bash. The key stays out of the command history.
+
+```bash
+read -rs -p 'Autohand API key: ' AUTOHAND_API_KEY
+printf '\n'
+export AUTOHAND_API_KEY
+```
+
+4. List the accounts available to that key. Copy the ID in the first column next to the intended account name, then set `AUTOHAND_ACCOUNT_ID` in the same shell.
 
 ```sh
 curl -fsS https://api.autohand.ai/v1/accounts \
   -H "X-API-Key: $AUTOHAND_API_KEY" |
   jq -r '.accounts[] | [.account.id, .account.name] | @tsv'
+
+export AUTOHAND_ACCOUNT_ID="paste-the-account-id-here"
 ```
 
 The working example declares a review checklist and reads the instructions from a Markdown file. Run these commands from the repository root with both environment variables set.
