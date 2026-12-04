@@ -1,0 +1,3673 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Autohand Code CLI configuration",
+  "description": "Persisted user configuration for autohandai/code-cli at 40834c52e693471ff2db2304472fafa19c6598c7",
+  "anyOf": [
+    {
+      "$ref": "#/definitions/AutohandConfig"
+    },
+    {
+      "type": "object",
+      "required": [
+        "api_key"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "api_key": {
+          "type": "string"
+        },
+        "base_url": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "max_tokens": {
+          "type": "number"
+        },
+        "dry_run": {
+          "type": "boolean"
+        },
+        "log_level": {
+          "type": "string"
+        }
+      }
+    }
+  ],
+  "definitions": {
+    "AdaptiveSkillSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "decisions": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "compaction": {
+              "type": "boolean"
+            },
+            "enabled": {
+              "type": "boolean"
+            },
+            "learning": {
+              "type": "boolean"
+            },
+            "model": {
+              "type": "string"
+            },
+            "preview": {
+              "type": "boolean"
+            },
+            "provider": {
+              "type": "string"
+            },
+            "remotePreview": {
+              "type": "boolean"
+            },
+            "selection": {
+              "type": "boolean"
+            },
+            "timeoutMs": {
+              "type": "number"
+            }
+          }
+        },
+        "excluded": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "learning": {
+          "$ref": "#/definitions/SkillLearningSettings"
+        },
+        "maxInstructionTokens": {
+          "type": "number"
+        }
+      }
+    },
+    "AgentSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "autoMemory": {
+          "type": "boolean"
+        },
+        "budget": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "maxDurationSeconds": {
+              "type": "number"
+            },
+            "maxRequests": {
+              "type": "number"
+            },
+            "maxTokens": {
+              "type": "number"
+            }
+          }
+        },
+        "debug": {
+          "type": "boolean"
+        },
+        "enableRequestQueue": {
+          "type": "boolean"
+        },
+        "goalAutoMode": {
+          "type": "boolean"
+        },
+        "idleLogoutEnabled": {
+          "type": "boolean"
+        },
+        "idleTimeoutMs": {
+          "type": "number"
+        },
+        "maxIterations": {
+          "type": "number"
+        },
+        "parallelToolConcurrency": {
+          "type": "number"
+        },
+        "sessionRetryDelay": {
+          "type": "number"
+        },
+        "sessionRetryLimit": {
+          "type": "number"
+        },
+        "subagentMaxIterations": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "toolSelectionCache": {
+          "type": "boolean"
+        },
+        "useMemories": {
+          "type": "boolean"
+        }
+      }
+    },
+    "AnthropicSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "apiKey": {
+          "type": "string"
+        },
+        "backgroundCalls": {
+          "type": "boolean"
+        },
+        "baseUrl": {
+          "type": "string"
+        },
+        "contextWindow": {
+          "type": "number"
+        },
+        "maxConcurrentThreads": {
+          "type": "number"
+        },
+        "model": {
+          "type": "string"
+        },
+        "port": {
+          "type": "number"
+        },
+        "reasoningEffort": {
+          "enum": [
+            "none",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        }
+      }
+    },
+    "AuthSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "apiKeyHelper": {
+          "type": "string"
+        },
+        "expiresAt": {
+          "type": "string"
+        },
+        "token": {
+          "type": "string"
+        },
+        "user": {
+          "$ref": "#/definitions/AuthUser"
+        }
+      }
+    },
+    "AuthUser": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "avatar": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "email",
+        "id",
+        "name"
+      ]
+    },
+    "AutoReportSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        }
+      }
+    },
+    "AutohandAISettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "accountId": {
+          "type": "string"
+        },
+        "accountToken": {
+          "type": "string"
+        },
+        "apiKey": {
+          "type": "string"
+        },
+        "authMode": {
+          "enum": [
+            "account",
+            "api-key"
+          ]
+        },
+        "backgroundCalls": {
+          "type": "boolean"
+        },
+        "baseUrl": {
+          "type": "string"
+        },
+        "contextWindow": {
+          "type": "number"
+        },
+        "localModelPath": {
+          "type": "string"
+        },
+        "maxConcurrentThreads": {
+          "type": "number"
+        },
+        "model": {
+          "type": "string"
+        },
+        "orchestration": {
+          "type": "boolean"
+        },
+        "plan": {
+          "enum": [
+            "cloud",
+            "local"
+          ]
+        },
+        "port": {
+          "type": "number"
+        },
+        "reasoningEffort": {
+          "enum": [
+            "none",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        "serverCommand": {
+          "type": "string"
+        }
+      }
+    },
+    "AutohandConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "agent": {
+          "$ref": "#/definitions/AgentSettings"
+        },
+        "anthropic": {
+          "$ref": "#/definitions/AnthropicSettings"
+        },
+        "api": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "accountId": {
+              "type": "string"
+            },
+            "baseUrl": {
+              "type": "string"
+            },
+            "companySecret": {
+              "type": "string"
+            }
+          }
+        },
+        "auth": {
+          "$ref": "#/definitions/AuthSettings"
+        },
+        "autoReport": {
+          "$ref": "#/definitions/AutoReportSettings"
+        },
+        "autohandai": {
+          "$ref": "#/definitions/AutohandAISettings"
+        },
+        "autohandaiSwitchPromptShown": {
+          "type": "boolean"
+        },
+        "automode": {
+          "$ref": "#/definitions/AutomodeSettings"
+        },
+        "azure": {
+          "$ref": "#/definitions/AzureSettings"
+        },
+        "bedrock": {
+          "$ref": "#/definitions/BedrockSettings"
+        },
+        "blueprintLocal": {
+          "$ref": "#/definitions/BlueprintLocalSettings"
+        },
+        "cerebras": {
+          "$ref": "#/definitions/CerebrasSettings"
+        },
+        "chrome": {
+          "$ref": "#/definitions/ChromeConfigSettings"
+        },
+        "communitySkills": {
+          "$ref": "#/definitions/CommunitySkillsSettings"
+        },
+        "customProviders": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/CustomProviderSettings"
+          }
+        },
+        "deepseek": {
+          "$ref": "#/definitions/DeepSeekSettings"
+        },
+        "extensionProviders": {
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^extension:.*$": {
+              "$ref": "#/definitions/ExtensionProviderSettings"
+            }
+          }
+        },
+        "externalAgents": {
+          "$ref": "#/definitions/ExternalAgentsConfig"
+        },
+        "features": {
+          "$ref": "#/definitions/FeatureFlagSettings"
+        },
+        "hooks": {
+          "$ref": "#/definitions/HooksSettings"
+        },
+        "llamacpp": {
+          "$ref": "#/definitions/ProviderSettings"
+        },
+        "llmgateway": {
+          "$ref": "#/definitions/LLMGatewaySettings"
+        },
+        "mcp": {
+          "$ref": "#/definitions/McpSettings"
+        },
+        "mlx": {
+          "$ref": "#/definitions/ProviderSettings"
+        },
+        "network": {
+          "$ref": "#/definitions/NetworkSettings"
+        },
+        "nvidia": {
+          "$ref": "#/definitions/NvidiaAISettings"
+        },
+        "ollama": {
+          "$ref": "#/definitions/ProviderSettings"
+        },
+        "openai": {
+          "$ref": "#/definitions/OpenAISettings"
+        },
+        "openrouter": {
+          "$ref": "#/definitions/OpenRouterSettings"
+        },
+        "permissions": {
+          "$ref": "#/definitions/PermissionSettings"
+        },
+        "profiles": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "propertyNames": {
+              "enum": [
+                "agent",
+                "anthropic",
+                "api",
+                "autoReport",
+                "autohandai",
+                "autohandaiSwitchPromptShown",
+                "automode",
+                "azure",
+                "bedrock",
+                "blueprintLocal",
+                "cerebras",
+                "chrome",
+                "communitySkills",
+                "customProviders",
+                "deepseek",
+                "extensionProviders",
+                "externalAgents",
+                "features",
+                "hooks",
+                "llamacpp",
+                "llmgateway",
+                "mcp",
+                "mlx",
+                "network",
+                "nvidia",
+                "ollama",
+                "openai",
+                "openrouter",
+                "permissions",
+                "provider",
+                "sakana",
+                "search",
+                "sessions",
+                "share",
+                "shell",
+                "skills",
+                "sync",
+                "teams",
+                "telemetry",
+                "tools",
+                "traces",
+                "ui",
+                "vertexai",
+                "workspace",
+                "xai",
+                "zai",
+                "pluginDir"
+              ]
+            }
+          }
+        },
+        "provider": {
+          "anyOf": [
+            {
+              "const": "autohandai"
+            },
+            {
+              "const": "openrouter"
+            },
+            {
+              "const": "anthropic"
+            },
+            {
+              "const": "ollama"
+            },
+            {
+              "const": "llamacpp"
+            },
+            {
+              "const": "openai"
+            },
+            {
+              "const": "mlx"
+            },
+            {
+              "const": "llmgateway"
+            },
+            {
+              "const": "azure"
+            },
+            {
+              "const": "zai"
+            },
+            {
+              "const": "sakana"
+            },
+            {
+              "const": "vertexai"
+            },
+            {
+              "const": "xai"
+            },
+            {
+              "const": "cerebras"
+            },
+            {
+              "const": "nvidia"
+            },
+            {
+              "const": "deepseek"
+            },
+            {
+              "const": "bedrock"
+            },
+            {
+              "const": "blueprint-local"
+            },
+            {
+              "type": "string",
+              "pattern": "^custom:.+$"
+            },
+            {
+              "type": "string",
+              "pattern": "^extension:[a-z][a-z0-9-]*(?:[.-][a-z0-9-]+)*$"
+            },
+            {
+              "const": "vertex"
+            }
+          ]
+        },
+        "sakana": {
+          "$ref": "#/definitions/SakanaSettings"
+        },
+        "search": {
+          "$ref": "#/definitions/SearchSettings"
+        },
+        "sessions": {
+          "$ref": "#/definitions/SessionsSettings"
+        },
+        "share": {
+          "$ref": "#/definitions/ShareSettings"
+        },
+        "shell": {
+          "$ref": "#/definitions/ShellSettings"
+        },
+        "skills": {
+          "$ref": "#/definitions/AdaptiveSkillSettings"
+        },
+        "sync": {
+          "$ref": "#/definitions/SyncSettings"
+        },
+        "teams": {
+          "$ref": "#/definitions/TeamSettings"
+        },
+        "telemetry": {
+          "$ref": "#/definitions/TelemetrySettings"
+        },
+        "tools": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "maxCommandOutputChars": {
+              "type": "integer",
+              "minimum": 1024
+            }
+          }
+        },
+        "traces": {
+          "$ref": "#/definitions/TracesSettings"
+        },
+        "ui": {
+          "$ref": "#/definitions/UISettings"
+        },
+        "vertexai": {
+          "$ref": "#/definitions/VertexAISettings"
+        },
+        "workspace": {
+          "$ref": "#/definitions/WorkspaceSettings"
+        },
+        "xai": {
+          "$ref": "#/definitions/XAISettings"
+        },
+        "zai": {
+          "$ref": "#/definitions/ZaiSettings"
+        },
+        "pluginDir": {
+          "type": "string"
+        }
+      }
+    },
+    "AutomodeSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "checkpointInterval": {
+          "type": "number"
+        },
+        "completionPromise": {
+          "type": "string"
+        },
+        "maxCost": {
+          "type": "number"
+        },
+        "maxIterations": {
+          "type": "number"
+        },
+        "maxRuntime": {
+          "type": "number"
+        },
+        "noProgressThreshold": {
+          "type": "number"
+        },
+        "sameErrorThreshold": {
+          "type": "number"
+        },
+        "sameFileThreshold": {
+          "type": "number"
+        },
+        "testOnlyThreshold": {
+          "type": "number"
+        },
+        "useWorktree": {
+          "type": "boolean"
+        }
+      }
+    },
+    "AzureSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "apiKey": {
+          "type": "string"
+        },
+        "apiVersion": {
+          "type": "string"
+        },
+        "authMethod": {
+          "enum": [
+            "api-key",
+            "entra-id",
+            "managed-identity"
+          ]
+        },
+        "backgroundCalls": {
+          "type": "boolean"
+        },
+        "baseUrl": {
+          "type": "string"
+        },
+        "clientId": {
+          "type": "string"
+        },
+        "clientSecret": {
+          "type": "string"
+        },
+        "contextWindow": {
+          "type": "number"
+        },
+        "deploymentName": {
+          "type": "string"
+        },
+        "maxConcurrentThreads": {
+          "type": "number"
+        },
+        "model": {
+          "type": "string"
+        },
+        "port": {
+          "type": "number"
+        },
+        "reasoningEffort": {
+          "enum": [
+            "none",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        "resourceName": {
+          "type": "string"
+        },
+        "tenantId": {
+          "type": "string"
+        }
+      }
+    },
+    "BedrockSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "apiKey": {
+          "type": "string"
+        },
+        "apiMode": {
+          "enum": [
+            "converse",
+            "openai-chat",
+            "openai-responses"
+          ]
+        },
+        "authMode": {
+          "enum": [
+            "aws-credentials",
+            "bedrock-api-key"
+          ]
+        },
+        "backgroundCalls": {
+          "type": "boolean"
+        },
+        "baseUrl": {
+          "type": "string"
+        },
+        "contextWindow": {
+          "type": "number"
+        },
+        "endpoint": {
+          "type": "string"
+        },
+        "maxConcurrentThreads": {
+          "type": "number"
+        },
+        "model": {
+          "type": "string"
+        },
+        "port": {
+          "type": "number"
+        },
+        "profile": {
+          "type": "string"
+        },
+        "reasoningEffort": {
+          "enum": [
+            "none",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        "region": {
+          "type": "string"
+        }
+      }
+    },
+    "BlueprintLocalSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "model": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "modelPath": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "modelSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "model",
+        "modelPath",
+        "modelSha256"
+      ]
+    },
+    "CerebrasSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "apiKey": {
+          "type": "string"
+        },
+        "backgroundCalls": {
+          "type": "boolean"
+        },
+        "baseUrl": {
+          "type": "string"
+        },
+        "contextWindow": {
+          "type": "number"
+        },
+        "maxConcurrentThreads": {
+          "type": "number"
+        },
+        "model": {
+          "type": "string"
+        },
+        "port": {
+          "type": "number"
+        },
+        "reasoningEffort": {
+          "enum": [
+            "none",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        }
+      }
+    },
+    "ChromeConfigSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "browser": {
+          "enum": [
+            "auto",
+            "chrome",
+            "brave",
+            "chromium",
+            "edge"
+          ]
+        },
+        "enabledByDefault": {
+          "type": "boolean"
+        },
+        "extensionId": {
+          "type": "string"
+        },
+        "installUrl": {
+          "type": "string"
+        },
+        "profileDirectory": {
+          "type": "string"
+        },
+        "userDataDir": {
+          "type": "string"
+        }
+      }
+    },
+    "CommunitySkillsSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "autoBackup": {
+          "type": "boolean"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "showSuggestionsOnStartup": {
+          "type": "boolean"
+        }
+      }
+    },
+    "CustomProviderModel": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contextWindow": {
+          "type": "number"
+        },
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "reasoningEffort": {
+          "enum": [
+            "none",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "CustomProviderSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "apiFormat": {
+          "const": "openai-compatible"
+        },
+        "apiKey": {
+          "type": "string"
+        },
+        "apiKeyRequired": {
+          "type": "boolean"
+        },
+        "backgroundCalls": {
+          "type": "boolean"
+        },
+        "baseUrl": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "contextWindow": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "displayName": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "id": {
+          "type": "string"
+        },
+        "maxConcurrentThreads": {
+          "type": "number"
+        },
+        "model": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "models": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/CustomProviderModel"
+          }
+        },
+        "port": {
+          "type": "number"
+        },
+        "reasoningEffort": {
+          "enum": [
+            "none",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        "supportsPromptCacheKey": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "apiFormat",
+        "displayName",
+        "id",
+        "model",
+        "baseUrl"
+      ]
+    },
+    "DeepSeekSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "apiKey": {
+          "type": "string"
+        },
+        "backgroundCalls": {
+          "type": "boolean"
+        },
+        "baseUrl": {
+          "type": "string"
+        },
+        "contextWindow": {
+          "type": "number"
+        },
+        "maxConcurrentThreads": {
+          "type": "number"
+        },
+        "model": {
+          "type": "string"
+        },
+        "port": {
+          "type": "number"
+        },
+        "reasoningEffort": {
+          "enum": [
+            "none",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        }
+      }
+    },
+    "ExtensionProviderSettings": {
+      "type": "object",
+      "additionalProperties": {},
+      "properties": {
+        "apiKey": {
+          "type": "string"
+        },
+        "backgroundCalls": {
+          "type": "boolean"
+        },
+        "baseUrl": {
+          "type": "string"
+        },
+        "contextWindow": {
+          "type": "number"
+        },
+        "maxConcurrentThreads": {
+          "type": "number"
+        },
+        "model": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "port": {
+          "type": "number"
+        },
+        "reasoningEffort": {
+          "enum": [
+            "none",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        }
+      },
+      "required": [
+        "model"
+      ]
+    },
+    "ExternalAgentsConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "FeatureFlagSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "adaptiveSkills": {
+          "type": "boolean"
+        },
+        "autohand_inference": {
+          "type": "boolean"
+        },
+        "automaticSpecialists": {
+          "type": "boolean"
+        },
+        "awsBedrockProvider": {
+          "type": "boolean"
+        },
+        "cliLanes": {
+          "type": "boolean"
+        },
+        "cliUsageV2": {
+          "type": "boolean"
+        },
+        "codeMode": {
+          "type": "boolean"
+        },
+        "environment": {
+          "type": "string"
+        },
+        "experimentalBrowserToolsV2": {
+          "type": "boolean"
+        },
+        "experimentalClone": {
+          "type": "boolean"
+        },
+        "experimentalFork": {
+          "type": "boolean"
+        },
+        "experimentalHandoff": {
+          "type": "boolean"
+        },
+        "fullScreenMode": {
+          "type": "boolean"
+        },
+        "multi_agent_v2": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "max_concurrent_threads_per_session": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 64
+            }
+          }
+        },
+        "promptCaching": {
+          "type": "boolean"
+        },
+        "readBeforeWrite": {
+          "type": "boolean"
+        },
+        "readStateDedup": {
+          "type": "boolean"
+        },
+        "readStateLedger": {
+          "type": "boolean"
+        },
+        "remoteOverrides": {
+          "type": "object",
+          "additionalProperties": {
+            "const": "off"
+          }
+        },
+        "slashGoal": {
+          "type": "boolean"
+        },
+        "tokenUsageStatus": {
+          "type": "boolean"
+        },
+        "usageV2": {
+          "type": "boolean"
+        }
+      }
+    },
+    "HookDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "async": {
+          "type": "boolean"
+        },
+        "command": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "event": {
+          "enum": [
+            "program-status",
+            "pre-tool",
+            "post-tool",
+            "file-modified",
+            "pre-prompt",
+            "stop",
+            "post-response",
+            "session-error",
+            "rate-limit",
+            "subagent-start",
+            "subagent-progress",
+            "subagent-message",
+            "subagent-cancel-requested",
+            "subagent-stop",
+            "lane-open",
+            "lane-message",
+            "lane-cancel-requested",
+            "lane-stop",
+            "computer-use-start",
+            "computer-use-progress",
+            "computer-use-error",
+            "computer-use-stop",
+            "session-start",
+            "session-end",
+            "pre-clear",
+            "permission-request",
+            "permission-denied",
+            "notification",
+            "automode:start",
+            "automode:iteration",
+            "automode:checkpoint",
+            "automode:pause",
+            "automode:resume",
+            "automode:cancel",
+            "automode:complete",
+            "automode:error",
+            "autoresearch:start",
+            "autoresearch:pause",
+            "autoresearch:init",
+            "autoresearch:before",
+            "autoresearch:run",
+            "autoresearch:after",
+            "autoresearch:log",
+            "autoresearch:decision",
+            "autoresearch:replay",
+            "autoresearch:rescore",
+            "autoresearch:prune",
+            "autoresearch:complete",
+            "autoresearch:error",
+            "pre-learn",
+            "post-learn",
+            "goal-written:completed",
+            "team-created",
+            "teammate-spawned",
+            "teammate-idle",
+            "task-assigned",
+            "task-completed",
+            "team-shutdown",
+            "review:start",
+            "review:end",
+            "review:paused",
+            "review:failed",
+            "review:completed",
+            "mode-change",
+            "context:compact",
+            "context:overflow",
+            "context:warning",
+            "context:critical",
+            "on_session_start",
+            "on_session_end",
+            "on_session_resume",
+            "before_tool_call",
+            "after_tool_call",
+            "on_tool_error",
+            "on_file_change",
+            "on_file_create",
+            "on_file_delete",
+            "on_file_read",
+            "before_command",
+            "after_command",
+            "on_user_message",
+            "on_agent_response",
+            "on_error",
+            "on_permission_denied",
+            "on_automode_start",
+            "on_automode_stop",
+            "on_automode_iteration",
+            "on_subagent_start",
+            "on_subagent_stop",
+            "on_permission_request",
+            "on_notification"
+          ]
+        },
+        "filter": {
+          "$ref": "#/definitions/HookFilter"
+        },
+        "importedFrom": {
+          "$ref": "#/definitions/ImportedHookOrigin"
+        },
+        "matcher": {
+          "type": "string"
+        },
+        "timeout": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "command",
+        "event"
+      ]
+    },
+    "HookFilter": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tool": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "HooksSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "hooks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/HookDefinition"
+          }
+        }
+      },
+      "patternProperties": {
+        "^(?:program-status|pre-tool|post-tool|file-modified|pre-prompt|stop|post-response|session-error|rate-limit|subagent-start|subagent-progress|subagent-message|subagent-cancel-requested|subagent-stop|lane-open|lane-message|lane-cancel-requested|lane-stop|computer-use-start|computer-use-progress|computer-use-error|computer-use-stop|session-start|session-end|pre-clear|permission-request|permission-denied|notification|automode:start|automode:iteration|automode:checkpoint|automode:pause|automode:resume|automode:cancel|automode:complete|automode:error|autoresearch:start|autoresearch:pause|autoresearch:init|autoresearch:before|autoresearch:run|autoresearch:after|autoresearch:log|autoresearch:decision|autoresearch:replay|autoresearch:rescore|autoresearch:prune|autoresearch:complete|autoresearch:error|pre-learn|post-learn|goal-written:completed|team-created|teammate-spawned|teammate-idle|task-assigned|task-completed|team-shutdown|review:start|review:end|review:paused|review:failed|review:completed|mode-change|context:compact|context:overflow|context:warning|context:critical|on_session_start|on_session_end|on_session_resume|before_tool_call|after_tool_call|on_tool_error|on_file_change|on_file_create|on_file_delete|on_file_read|before_command|after_command|on_user_message|on_agent_response|on_error|on_permission_denied|on_automode_start|on_automode_stop|on_automode_iteration|on_subagent_start|on_subagent_stop|on_permission_request|on_notification)$": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "#/definitions/LegacyHook"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    "ImportedClaudeRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "enum": [
+            "allow",
+            "deny"
+          ]
+        },
+        "kind": {
+          "enum": [
+            "command-prefix",
+            "command-exact",
+            "file",
+            "tool"
+          ]
+        },
+        "pattern": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "action",
+        "kind",
+        "pattern"
+      ]
+    },
+    "ImportedHookOrigin": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "configPath": {
+          "type": "string"
+        },
+        "event": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "codex",
+            "cursor",
+            "claude",
+            "grok"
+          ]
+        },
+        "workingDirectory": {
+          "type": "string"
+        },
+        "workspaceRoot": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "configPath",
+        "event",
+        "id",
+        "source"
+      ]
+    },
+    "LLMGatewaySettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "accountId": {
+          "type": "string"
+        },
+        "apiKey": {
+          "type": "string"
+        },
+        "backgroundCalls": {
+          "type": "boolean"
+        },
+        "baseUrl": {
+          "type": "string"
+        },
+        "contextWindow": {
+          "type": "number"
+        },
+        "maxConcurrentThreads": {
+          "type": "number"
+        },
+        "model": {
+          "type": "string"
+        },
+        "port": {
+          "type": "number"
+        },
+        "reasoningEffort": {
+          "enum": [
+            "none",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        "supportsImageInput": {
+          "type": "boolean"
+        },
+        "supportsPromptCacheKey": {
+          "type": "boolean"
+        }
+      }
+    },
+    "LegacyHook": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "async": {
+          "type": "boolean"
+        },
+        "command": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "filter": {
+          "$ref": "#/definitions/HookFilter"
+        },
+        "importedFrom": {
+          "$ref": "#/definitions/ImportedHookOrigin"
+        },
+        "matcher": {
+          "type": "string"
+        },
+        "timeout": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "command"
+      ]
+    },
+    "LocalProjectSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "agent": {
+          "$ref": "#/definitions/AgentSettings"
+        },
+        "hooks": {
+          "$ref": "#/definitions/HooksSettings"
+        },
+        "mcp": {
+          "$ref": "#/definitions/McpSettings"
+        },
+        "model": {
+          "type": "string"
+        },
+        "network": {
+          "$ref": "#/definitions/NetworkSettings"
+        },
+        "permissions": {
+          "$ref": "#/definitions/ProjectPermissionSettings"
+        },
+        "provider": {
+          "anyOf": [
+            {
+              "const": "autohandai"
+            },
+            {
+              "const": "openrouter"
+            },
+            {
+              "const": "anthropic"
+            },
+            {
+              "const": "ollama"
+            },
+            {
+              "const": "llamacpp"
+            },
+            {
+              "const": "openai"
+            },
+            {
+              "const": "mlx"
+            },
+            {
+              "const": "llmgateway"
+            },
+            {
+              "const": "azure"
+            },
+            {
+              "const": "zai"
+            },
+            {
+              "const": "sakana"
+            },
+            {
+              "const": "vertexai"
+            },
+            {
+              "const": "xai"
+            },
+            {
+              "const": "cerebras"
+            },
+            {
+              "const": "nvidia"
+            },
+            {
+              "const": "deepseek"
+            },
+            {
+              "const": "bedrock"
+            },
+            {
+              "const": "blueprint-local"
+            },
+            {
+              "type": "string",
+              "pattern": "^custom:.+$"
+            },
+            {
+              "type": "string",
+              "pattern": "^extension:[a-z][a-z0-9-]*(?:[.-][a-z0-9-]+)*$"
+            },
+            {
+              "const": "vertex"
+            }
+          ]
+        },
+        "telemetry": {
+          "$ref": "#/definitions/TelemetrySettings"
+        },
+        "version": {
+          "type": "number"
+        }
+      }
+    },
+    "McpServerConfigEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "args": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "autoConnect": {
+          "type": "boolean"
+        },
+        "command": {
+          "type": "string"
+        },
+        "env": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "headers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "localOnly": {
+          "type": "boolean"
+        },
+        "managedConnectorId": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "managedConnectorRevision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "name": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "stdioFraming": {
+          "enum": [
+            "content-length",
+            "newline"
+          ]
+        },
+        "transport": {
+          "enum": [
+            "stdio",
+            "sse",
+            "http"
+          ]
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "transport"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "transport": {
+                "const": "stdio"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "command"
+            ],
+            "properties": {
+              "command": {
+                "pattern": "\\S"
+              }
+            }
+          },
+          "else": {
+            "required": [
+              "url"
+            ],
+            "properties": {
+              "url": {
+                "pattern": "\\S"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "McpSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "servers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/McpServerConfigEntry"
+          }
+        }
+      }
+    },
+    "NetworkSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "maxRetries": {
+          "type": "number"
+        },
+        "retryDelay": {
+          "type": "number"
+        },
+        "timeout": {
+          "type": "number"
+        }
+      }
+    },
+    "NotificationConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "sound": {
+          "type": "boolean"
+        },
+        "title": {
+          "type": "string"
+        }
+      }
+    },
+    "NvidiaAISettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "apiKey": {
+          "type": "string"
+        },
+        "backgroundCalls": {
+          "type": "boolean"
+        },
+        "baseUrl": {
+          "type": "string"
+        },
+        "chatTemplateKwargs": {
+          "$ref": "#/definitions/NvidiaChatTemplateKwargs"
+        },
+        "contextWindow": {
+          "type": "number"
+        },
+        "maxConcurrentThreads": {
+          "type": "number"
+        },
+        "model": {
+          "type": "string"
+        },
+        "port": {
+          "type": "number"
+        },
+        "reasoningEffort": {
+          "enum": [
+            "none",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        "stream": {
+          "type": "boolean"
+        }
+      }
+    },
+    "NvidiaChatTemplateKwargs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "clear_thinking": {
+          "type": "boolean"
+        },
+        "enable_thinking": {
+          "type": "boolean"
+        },
+        "reasoning_effort": {
+          "enum": [
+            "none",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        "thinking": {
+          "type": "boolean"
+        }
+      }
+    },
+    "OpenAIChatGPTAuth": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "accessToken": {
+          "type": "string"
+        },
+        "accountId": {
+          "type": "string"
+        },
+        "expiresAt": {
+          "type": "string"
+        },
+        "idToken": {
+          "type": "string"
+        },
+        "lastRefresh": {
+          "type": "string"
+        },
+        "refreshToken": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "accessToken",
+        "accountId"
+      ]
+    },
+    "OpenAISettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "apiKey": {
+          "type": "string"
+        },
+        "authMode": {
+          "enum": [
+            "api-key",
+            "chatgpt"
+          ]
+        },
+        "backgroundCalls": {
+          "type": "boolean"
+        },
+        "baseUrl": {
+          "type": "string"
+        },
+        "chatgptAuth": {
+          "$ref": "#/definitions/OpenAIChatGPTAuth"
+        },
+        "contextWindow": {
+          "type": "number"
+        },
+        "maxConcurrentThreads": {
+          "type": "number"
+        },
+        "model": {
+          "type": "string"
+        },
+        "port": {
+          "type": "number"
+        },
+        "reasoningEffort": {
+          "enum": [
+            "none",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        }
+      }
+    },
+    "OpenRouterSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "apiKey": {
+          "type": "string"
+        },
+        "backgroundCalls": {
+          "type": "boolean"
+        },
+        "baseUrl": {
+          "type": "string"
+        },
+        "contextWindow": {
+          "type": "number"
+        },
+        "maxConcurrentThreads": {
+          "type": "number"
+        },
+        "model": {
+          "type": "string"
+        },
+        "port": {
+          "type": "number"
+        },
+        "reasoningEffort": {
+          "enum": [
+            "none",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        }
+      }
+    },
+    "PeerCommunicationSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "alias": {
+          "type": "string"
+        },
+        "allowResourceControl": {
+          "type": "boolean"
+        },
+        "coordinationDirectory": {
+          "type": "string"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "idleBehavior": {
+          "enum": [
+            "notify",
+            "auto"
+          ]
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "acknowledgementMs": {
+              "type": "number"
+            },
+            "automaticReplies": {
+              "type": "number"
+            },
+            "connections": {
+              "type": "number"
+            },
+            "directoryPageSize": {
+              "type": "number"
+            },
+            "expiryMs": {
+              "type": "number"
+            },
+            "frameBytes": {
+              "type": "number"
+            },
+            "handshakeMs": {
+              "type": "number"
+            },
+            "inboxMessages": {
+              "type": "number"
+            },
+            "maxExpiryMs": {
+              "type": "number"
+            },
+            "messageBytes": {
+              "type": "number"
+            },
+            "pendingRequests": {
+              "type": "number"
+            },
+            "publishedRuns": {
+              "type": "number"
+            },
+            "rateBurst": {
+              "type": "number"
+            },
+            "ratePerSecond": {
+              "type": "number"
+            },
+            "retentionMs": {
+              "type": "number"
+            },
+            "storageBytes": {
+              "type": "number"
+            }
+          }
+        },
+        "resourceWaitTimeoutMs": {
+          "type": "number"
+        },
+        "scope": {
+          "enum": [
+            "workspace",
+            "repository",
+            "machine"
+          ]
+        }
+      }
+    },
+    "PermissionRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "enum": [
+            "allow",
+            "deny",
+            "prompt"
+          ]
+        },
+        "pattern": {
+          "type": "string"
+        },
+        "tool": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "action",
+        "tool"
+      ]
+    },
+    "PermissionSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "allowList": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "blacklist": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "denyList": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "importedClaudeRules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ImportedClaudeRule"
+          }
+        },
+        "mode": {
+          "enum": [
+            "interactive",
+            "unrestricted",
+            "restricted",
+            "external"
+          ]
+        },
+        "rememberSession": {
+          "type": "boolean"
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ProjectPermissionRule"
+          }
+        },
+        "whitelist": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "allPathsAllowed": {
+          "type": "boolean"
+        },
+        "allUrlsAllowed": {
+          "type": "boolean"
+        },
+        "allowPatterns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ToolPattern"
+          }
+        },
+        "availableTools": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ToolPattern"
+          }
+        },
+        "denyPatterns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ToolPattern"
+          }
+        },
+        "excludedTools": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ToolPattern"
+          }
+        }
+      }
+    },
+    "ProjectPermissionRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "enum": [
+            "allow",
+            "deny",
+            "prompt"
+          ]
+        },
+        "pattern": {
+          "type": "string"
+        },
+        "tool": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "action",
+        "tool"
+      ]
+    },
+    "ProjectPermissionSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "allPathsAllowed": {
+          "type": "boolean"
+        },
+        "allUrlsAllowed": {
+          "type": "boolean"
+        },
+        "allowList": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "allowPatterns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ToolPattern"
+          }
+        },
+        "availableTools": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ToolPattern"
+          }
+        },
+        "blacklist": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "denyList": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "denyPatterns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ToolPattern"
+          }
+        },
+        "excludedTools": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ToolPattern"
+          }
+        },
+        "importedClaudeRules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ImportedClaudeRule"
+          }
+        },
+        "mode": {
+          "enum": [
+            "interactive",
+            "unrestricted",
+            "restricted",
+            "external"
+          ]
+        },
+        "rememberSession": {
+          "type": "boolean"
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ProjectPermissionRule"
+          }
+        },
+        "whitelist": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "ProviderSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "apiKey": {
+          "type": "string"
+        },
+        "backgroundCalls": {
+          "type": "boolean"
+        },
+        "baseUrl": {
+          "type": "string"
+        },
+        "contextWindow": {
+          "type": "number"
+        },
+        "maxConcurrentThreads": {
+          "type": "number"
+        },
+        "model": {
+          "type": "string"
+        },
+        "port": {
+          "type": "number"
+        },
+        "reasoningEffort": {
+          "enum": [
+            "none",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        }
+      }
+    },
+    "SakanaSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "apiKey": {
+          "type": "string"
+        },
+        "backgroundCalls": {
+          "type": "boolean"
+        },
+        "baseUrl": {
+          "type": "string"
+        },
+        "contextWindow": {
+          "type": "number"
+        },
+        "maxConcurrentThreads": {
+          "type": "number"
+        },
+        "model": {
+          "type": "string"
+        },
+        "port": {
+          "type": "number"
+        },
+        "reasoningEffort": {
+          "enum": [
+            "none",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        }
+      }
+    },
+    "SearchSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "braveApiKey": {
+          "type": "string"
+        },
+        "exaApiKey": {
+          "type": "string"
+        },
+        "keenableApiKey": {
+          "type": "string"
+        },
+        "parallelApiKey": {
+          "type": "string"
+        },
+        "provider": {
+          "enum": [
+            "autohand",
+            "brave",
+            "duckduckgo",
+            "parallel",
+            "google",
+            "browser-profile",
+            "exa",
+            "keenable"
+          ]
+        }
+      }
+    },
+    "SessionsSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "awareness": {
+          "enum": [
+            "passive",
+            "warn",
+            "coordinate"
+          ]
+        },
+        "communication": {
+          "$ref": "#/definitions/PeerCommunicationSettings"
+        }
+      }
+    },
+    "ShareSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        }
+      }
+    },
+    "ShellSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "dialect": {
+          "enum": [
+            "posix",
+            "fish",
+            "cmd",
+            "powershell"
+          ]
+        },
+        "env": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "exclude": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            },
+            "include": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            },
+            "inherit": {
+              "enum": [
+                "none",
+                "all",
+                "essential"
+              ]
+            },
+            "set": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "executable": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "dependencies": {
+        "dialect": [
+          "executable"
+        ]
+      }
+    },
+    "SkillLearningSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "candidateVerification": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "checks": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "command": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "cwd": {
+                    "type": "string"
+                  },
+                  "files": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "timeoutMs": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "command",
+                  "files",
+                  "id"
+                ]
+              }
+            },
+            "id": {
+              "type": "string"
+            },
+            "inputIds": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "checks",
+            "id",
+            "inputIds"
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "scope": {
+          "enum": [
+            "project",
+            "user"
+          ]
+        },
+        "verification": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "artifacts": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "checks": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "command": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "cwd": {
+                    "type": "string"
+                  },
+                  "files": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "timeoutMs": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "command",
+                  "files",
+                  "id"
+                ]
+              }
+            },
+            "id": {
+              "type": "string"
+            },
+            "inputIds": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "artifacts",
+            "checks",
+            "id",
+            "inputIds"
+          ]
+        }
+      }
+    },
+    "StatusBarConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "layout": {
+          "enum": [
+            "classic",
+            "two-line"
+          ]
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/StatusSectionConfig"
+          }
+        }
+      }
+    },
+    "StatusLineSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "showActiveMetrics": {
+          "type": "boolean"
+        },
+        "showActiveStatus": {
+          "type": "boolean"
+        },
+        "showCancelHint": {
+          "type": "boolean"
+        },
+        "showCommandHint": {
+          "type": "boolean"
+        },
+        "showContext": {
+          "type": "boolean"
+        },
+        "showGitBranch": {
+          "type": "boolean"
+        },
+        "showModeLabel": {
+          "type": "boolean"
+        },
+        "showProviderModel": {
+          "type": "boolean"
+        },
+        "showPullRequest": {
+          "type": "boolean"
+        },
+        "showQueue": {
+          "type": "boolean"
+        },
+        "showSessionLines": {
+          "type": "boolean"
+        },
+        "showWorkspacePath": {
+          "type": "boolean"
+        }
+      }
+    },
+    "StatusSectionConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "color": {
+          "type": "string"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "id": {
+          "enum": [
+            "project",
+            "git",
+            "gitAhead",
+            "gitBehind",
+            "dirty",
+            "worktree",
+            "pr",
+            "model",
+            "provider",
+            "mode",
+            "context",
+            "tokens",
+            "cost",
+            "clock",
+            "agents",
+            "mcp",
+            "diff",
+            "research",
+            "tasks",
+            "hints"
+          ]
+        },
+        "line": {
+          "enum": [
+            1,
+            2
+          ]
+        },
+        "priority": {
+          "enum": [
+            "low",
+            "high",
+            "critical",
+            "normal",
+            "ambient"
+          ]
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "SyncSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "exclude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "includeFeedback": {
+          "type": "boolean"
+        },
+        "includeTelemetry": {
+          "type": "boolean"
+        },
+        "interval": {
+          "type": "number"
+        },
+        "sessionsBudgetMb": {
+          "type": "number"
+        }
+      }
+    },
+    "TeamAgentModelOverride": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "model": {
+          "type": "string"
+        },
+        "provider": {
+          "anyOf": [
+            {
+              "const": "autohandai"
+            },
+            {
+              "const": "openrouter"
+            },
+            {
+              "const": "anthropic"
+            },
+            {
+              "const": "ollama"
+            },
+            {
+              "const": "llamacpp"
+            },
+            {
+              "const": "openai"
+            },
+            {
+              "const": "mlx"
+            },
+            {
+              "const": "llmgateway"
+            },
+            {
+              "const": "azure"
+            },
+            {
+              "const": "zai"
+            },
+            {
+              "const": "sakana"
+            },
+            {
+              "const": "vertexai"
+            },
+            {
+              "const": "xai"
+            },
+            {
+              "const": "cerebras"
+            },
+            {
+              "const": "nvidia"
+            },
+            {
+              "const": "deepseek"
+            },
+            {
+              "const": "bedrock"
+            },
+            {
+              "const": "blueprint-local"
+            },
+            {
+              "type": "string",
+              "pattern": "^custom:.*$"
+            },
+            {
+              "type": "string",
+              "pattern": "^extension:.*$"
+            }
+          ]
+        }
+      }
+    },
+    "TeamSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "agentModelOverrides": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/TeamAgentModelOverride"
+          }
+        },
+        "defaultModel": {
+          "type": "string"
+        },
+        "defaultProvider": {
+          "anyOf": [
+            {
+              "const": "autohandai"
+            },
+            {
+              "const": "openrouter"
+            },
+            {
+              "const": "anthropic"
+            },
+            {
+              "const": "ollama"
+            },
+            {
+              "const": "llamacpp"
+            },
+            {
+              "const": "openai"
+            },
+            {
+              "const": "mlx"
+            },
+            {
+              "const": "llmgateway"
+            },
+            {
+              "const": "azure"
+            },
+            {
+              "const": "zai"
+            },
+            {
+              "const": "sakana"
+            },
+            {
+              "const": "vertexai"
+            },
+            {
+              "const": "xai"
+            },
+            {
+              "const": "cerebras"
+            },
+            {
+              "const": "nvidia"
+            },
+            {
+              "const": "deepseek"
+            },
+            {
+              "const": "bedrock"
+            },
+            {
+              "const": "blueprint-local"
+            },
+            {
+              "type": "string",
+              "pattern": "^custom:.*$"
+            },
+            {
+              "type": "string",
+              "pattern": "^extension:.*$"
+            }
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "maxTeammates": {
+          "type": "number"
+        },
+        "teammateMode": {
+          "enum": [
+            "auto",
+            "in-process",
+            "tmux"
+          ]
+        }
+      }
+    },
+    "TelemetrySettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "apiBaseUrl": {
+          "type": "string"
+        },
+        "companySecret": {
+          "type": "string"
+        },
+        "enableSessionSync": {
+          "type": "boolean"
+        },
+        "enabled": {
+          "type": "boolean"
+        }
+      }
+    },
+    "ToolPattern": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "argument": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ]
+    },
+    "TracesSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "apiBaseUrl": {
+          "type": "string"
+        },
+        "cloudSync": {
+          "type": "boolean"
+        },
+        "consentVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "contentMode": {
+          "enum": [
+            "full",
+            "metadata"
+          ]
+        },
+        "discoveryMap": {
+          "type": "boolean"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "pollIntervalMs": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 3600000
+        }
+      }
+    },
+    "UISettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "activitySymbol": {
+          "type": "string"
+        },
+        "activityVerbs": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "activityVerbsEnabled": {
+          "type": "boolean"
+        },
+        "autoConfirm": {
+          "type": "boolean"
+        },
+        "checkForUpdates": {
+          "type": "boolean"
+        },
+        "completionReportEnabled": {
+          "type": "boolean"
+        },
+        "customThemes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "colors": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "accent": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "border": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "borderAccent": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "borderMuted": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "commandAccent": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "composerBorder": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "diffAdded": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "diffContext": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "diffRemoved": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "dim": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "error": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "mdCode": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "mdCodeBlock": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "mdCodeBlockBorder": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "mdHeading": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "mdHr": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "mdLink": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "mdLinkUrl": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "mdListBullet": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "mdQuote": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "mdQuoteBorder": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "muted": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "selectionBg": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "selectionText": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "success": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "syntaxComment": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "syntaxFunction": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "syntaxKeyword": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "syntaxNumber": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "syntaxOperator": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "syntaxPunctuation": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "syntaxString": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "syntaxType": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "syntaxVariable": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "text": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "toolErrorBg": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "toolOutput": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "toolPendingBg": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "toolSuccessBg": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "toolTitle": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "userMessageBg": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "userMessageText": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "warning": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  }
+                }
+              },
+              "name": {
+                "type": "string"
+              },
+              "neutralGreys256": {
+                "type": "boolean"
+              },
+              "vars": {
+                "type": "object",
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "defaultInteractionMode": {
+          "enum": [
+            "default",
+            "plan",
+            "automode",
+            "yolo"
+          ]
+        },
+        "enterWhileWorking": {
+          "enum": [
+            "select",
+            "steer",
+            "queue"
+          ]
+        },
+        "keybindingProfile": {
+          "enum": [
+            "autohand",
+            "claude-code",
+            "codex",
+            "cursor",
+            "antigravity",
+            "devin",
+            "factory"
+          ]
+        },
+        "locale": {
+          "type": "string"
+        },
+        "mouseComposerCursor": {
+          "type": "boolean"
+        },
+        "notifications": {
+          "anyOf": [
+            {
+              "const": false
+            },
+            {
+              "const": true
+            },
+            {
+              "$ref": "#/definitions/NotificationConfig"
+            }
+          ]
+        },
+        "promptForUpdates": {
+          "type": "boolean"
+        },
+        "promptSuggestions": {
+          "type": "boolean"
+        },
+        "readFileCharLimit": {
+          "type": "number"
+        },
+        "renderMarkdown": {
+          "type": "boolean"
+        },
+        "repositoryReadiness": {
+          "type": "boolean"
+        },
+        "resumeDirectory": {
+          "enum": [
+            "ask",
+            "session",
+            "current"
+          ]
+        },
+        "showCompletionNotification": {
+          "type": "boolean"
+        },
+        "showThinking": {
+          "type": "boolean"
+        },
+        "showTips": {
+          "type": "boolean"
+        },
+        "silentToolOutput": {
+          "type": "boolean"
+        },
+        "statusBar": {
+          "$ref": "#/definitions/StatusBarConfig"
+        },
+        "statusLine": {
+          "$ref": "#/definitions/StatusLineSettings"
+        },
+        "taskListPosition": {
+          "enum": [
+            "up",
+            "above-composer"
+          ]
+        },
+        "terminalBell": {
+          "type": "boolean"
+        },
+        "theme": {
+          "type": "string"
+        },
+        "toolOutput": {
+          "enum": [
+            "compact",
+            "full"
+          ]
+        },
+        "updateCheckInterval": {
+          "type": "number"
+        },
+        "useInkRenderer": {
+          "type": "boolean"
+        }
+      }
+    },
+    "VertexAISettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "apiKey": {
+          "type": "string"
+        },
+        "authToken": {
+          "type": "string"
+        },
+        "backgroundCalls": {
+          "type": "boolean"
+        },
+        "baseUrl": {
+          "type": "string"
+        },
+        "contextWindow": {
+          "type": "number"
+        },
+        "endpoint": {
+          "type": "string"
+        },
+        "maxConcurrentThreads": {
+          "type": "number"
+        },
+        "model": {
+          "type": "string"
+        },
+        "port": {
+          "type": "number"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "reasoningEffort": {
+          "enum": [
+            "none",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        "region": {
+          "type": "string"
+        }
+      }
+    },
+    "WorkspaceConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hooks": {
+          "$ref": "#/definitions/HooksSettings"
+        },
+        "mcp": {
+          "$ref": "#/definitions/McpSettings"
+        }
+      }
+    },
+    "WorkspaceSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "allowDangerousOps": {
+          "type": "boolean"
+        },
+        "defaultRoot": {
+          "type": "string"
+        }
+      }
+    },
+    "XAIOAuthAuth": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "accessToken": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "expiresAt": {
+          "type": "string"
+        },
+        "idToken": {
+          "type": "string"
+        },
+        "lastRefresh": {
+          "type": "string"
+        },
+        "refreshToken": {
+          "type": "string"
+        },
+        "userId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "accessToken"
+      ]
+    },
+    "XAISettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "apiKey": {
+          "type": "string"
+        },
+        "authMode": {
+          "enum": [
+            "api-key",
+            "oauth"
+          ]
+        },
+        "backgroundCalls": {
+          "type": "boolean"
+        },
+        "baseUrl": {
+          "type": "string"
+        },
+        "contextWindow": {
+          "type": "number"
+        },
+        "maxConcurrentThreads": {
+          "type": "number"
+        },
+        "model": {
+          "type": "string"
+        },
+        "oauthAuth": {
+          "$ref": "#/definitions/XAIOAuthAuth"
+        },
+        "port": {
+          "type": "number"
+        },
+        "reasoningEffort": {
+          "enum": [
+            "none",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        }
+      }
+    },
+    "ZaiSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "apiKey": {
+          "type": "string"
+        },
+        "backgroundCalls": {
+          "type": "boolean"
+        },
+        "baseUrl": {
+          "type": "string"
+        },
+        "contextWindow": {
+          "type": "number"
+        },
+        "maxConcurrentThreads": {
+          "type": "number"
+        },
+        "model": {
+          "type": "string"
+        },
+        "port": {
+          "type": "number"
+        },
+        "reasoningEffort": {
+          "enum": [
+            "none",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        }
+      }
+    }
+  }
+}

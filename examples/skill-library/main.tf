@@ -4,7 +4,7 @@ terraform {
   required_providers {
     autohand = {
       source  = "autohandai/autohand"
-      version = "= 0.1.0"
+      version = "= 0.2.0"
     }
   }
 }
