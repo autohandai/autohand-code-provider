@@ -272,6 +272,7 @@ const legacy = {
   required: ["api_key"],
   additionalProperties: false,
   properties: {
+    ...globalProps,
     api_key: { type: "string" },
     base_url: { type: "string" },
     model: { type: "string" },

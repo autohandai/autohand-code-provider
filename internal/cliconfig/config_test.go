@@ -86,3 +86,10 @@ func TestLoadedProfilesMatchCLILoader(t *testing.T) {
 		t.Fatal("CLI-rejected profile property accepted")
 	}
 }
+
+func TestModernFileWithHistoricalFlatKey(t *testing.T) {
+	config := map[string]any{"api_key": "stale", "openrouter": map[string]any{"model": "example"}}
+	if _, err := RenderScope(config, User); err != nil {
+		t.Fatal(err)
+	}
+}
